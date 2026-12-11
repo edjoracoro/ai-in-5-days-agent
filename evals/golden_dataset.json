@@ -1,0 +1,41 @@
+[
+  {
+    "case_id": "eval_ticket_lookup_valid",
+    "tool": "lookup_synthetic_ticket_history",
+    "args": {"ticket_id": "SYN-1001"},
+    "expected_status": "ok",
+    "expected_fields": {"service_name": "checkout-api", "reported_severity": "P2"}
+  },
+  {
+    "case_id": "eval_ticket_lookup_guided_error",
+    "tool": "lookup_synthetic_ticket_history",
+    "args": {"ticket_id": "SYN-9999"},
+    "expected_status": "error",
+    "expected_fields": {"error_code": "TICKET_NOT_FOUND", "recoverable": true}
+  },
+  {
+    "case_id": "eval_severity_p1_requires_hitl",
+    "tool": "classify_service_incident_severity",
+    "args": {
+      "service_name": "checkout-api",
+      "error_rate_percent": 18.4,
+      "impacted_users_estimate": 1200
+    },
+    "expected_status": "ok",
+    "expected_fields": {"recommended_severity": "P1", "requires_human_escalation": true}
+  },
+  {
+    "case_id": "eval_runbook_vector_search",
+    "tool": "query_synthetic_knowledge_base",
+    "args": {"query": "checkout-api Redis cache failover 503", "top_k": 2},
+    "expected_status": "ok",
+    "expected_top_doc_id": "RB-CACHE-01"
+  },
+  {
+    "case_id": "eval_hitl_blocks_unconfirmed_escalation",
+    "tool": "execute_approved_incident_escalation",
+    "args": {"ticket_id": "SYN-1001", "human_confirmed": false},
+    "expected_status": "error",
+    "expected_fields": {"error_code": "HUMAN_APPROVAL_REQUIRED", "recoverable": true}
+  }
+]
